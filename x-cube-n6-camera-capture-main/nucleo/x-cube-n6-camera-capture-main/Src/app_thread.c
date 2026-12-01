@@ -928,12 +928,24 @@ static int SaveOverviewCropImage(const char *kind, RawImageKind_t image_kind, ui
   frame.image_kind = image_kind;
   printf(LOG_CAMERA("[CAM]") "[SD] queue %s id=%lu %ux%u bytes=%lu\n", kind,
          (unsigned long)frame.snap_id, width, height, (unsigned long)frame.image_size);
+  /* One record = one blocking SD transaction (including checksum, journal and recovery).
+     This is effective wall-clock throughput, not the physical bus throughput. */
+#if PERF_DEBUG_LEVEL >= 1
+  uint32_t record_start_ms = HAL_GetTick();
+#endif
   if (xQueueSend(storage_cmd_queue, &frame, pdMS_TO_TICKS(1000)) != pdTRUE) {
       return -1;
   }
   /* SD owns the workspace until its write or recovery attempt finishes. */
   xSemaphoreTake(storage_done_sem, portMAX_DELAY);
   printf(LOG_CAMERA("[CAM]") "[SD] done %s rc=%d\n", kind, g_last_storage_rc);
+#if PERF_DEBUG_LEVEL >= 1
+  uint32_t record_ms = HAL_GetTick() - record_start_ms;
+  uint32_t payload_kib_s = record_ms ? (uint32_t)(((uint64_t)frame.image_size * 1000ULL) / ((uint64_t)record_ms * 1024ULL)) : 0U;
+  printf(LOG_CAMERA("[CAM]") "[SAVE_METRIC] kind=%s width=%u height=%u payload_bytes=%lu wall_ms=%lu effective_KiBps=%lu rc=%d\n",
+         kind, width, height, (unsigned long)frame.image_size,
+         (unsigned long)record_ms, (unsigned long)payload_kib_s, g_last_storage_rc);
+#endif
   return g_last_storage_rc;
 }
 
