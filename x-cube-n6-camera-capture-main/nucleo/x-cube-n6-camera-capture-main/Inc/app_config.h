@@ -72,7 +72,7 @@
 /** ANSI backgrounds on human-readable module tags. Set to 0 for plain
     serial logs or tools that expect exact bracket prefixes. CSV stays plain. */
 #ifndef APP_LOG_ANSI_COLORS
-#define APP_LOG_ANSI_COLORS 1
+#define APP_LOG_ANSI_COLORS 0
 #endif
 #if APP_LOG_ANSI_COLORS != 0 && APP_LOG_ANSI_COLORS != 1
 #error "APP_LOG_ANSI_COLORS must be 0 or 1"
@@ -227,7 +227,7 @@
     Disable for final timing measurements. These are end-state readings,
     not exposure metadata for each saved frame. */
 #ifndef CAM_SENSOR_REG_DEBUG
-#define CAM_SENSOR_REG_DEBUG  1
+#define CAM_SENSOR_REG_DEBUG  0
 #endif
 
 /** Manual exposure in microseconds, applied when CAM_EXPOSURE_MODE is 1.
@@ -443,7 +443,7 @@
     For bottleneck analysis, use level 2 or 3.
     For production deployment, use level 0. */
 #ifndef PERF_DEBUG_LEVEL
-#define PERF_DEBUG_LEVEL         0 //2 to see the table of perofrmance
+#define PERF_DEBUG_LEVEL         1 /* capture/SD profiling; revert to 0 for deployment */
 #endif
 
 /** When PERF_DEBUG_LEVEL >= 2, print SD batch timing every N batches.
@@ -454,19 +454,19 @@
     When enabled, the final summary will show total time spent waiting
     for the card to be ready vs blocking HAL write time. */
 #ifndef PERF_TRACK_SD_WAIT_TIME
-#define PERF_TRACK_SD_WAIT_TIME    0 //
+#define PERF_TRACK_SD_WAIT_TIME    1 /* aggregate SD ready/write/gap durations */
 #endif
 
 /** Print a performance summary after each complete capture cycle.
     Shows: phase breakdown, bottleneck identification, throughput MB/s. */
 #ifndef PERF_PRINT_SUMMARY
-#define PERF_PRINT_SUMMARY         0  /* TABLE ON=1, OFF=0 */
+#define PERF_PRINT_SUMMARY         1  /* print one summary per successful capture */
 #endif
 
 /** TABLE CONTENT: 0=one line, 1=basic table, 2=full table with SD details.
     Independent of PERF_DEBUG_LEVEL (application log verbosity). */
 #ifndef PERF_REPORT_DETAIL
-#define PERF_REPORT_DETAIL         0 //2
+#define PERF_REPORT_DETAIL         2 /* include SD breakdown */
 #endif
 #if PERF_REPORT_DETAIL < 0 || PERF_REPORT_DETAIL > 2
 #error "PERF_REPORT_DETAIL must be 0, 1 or 2"
