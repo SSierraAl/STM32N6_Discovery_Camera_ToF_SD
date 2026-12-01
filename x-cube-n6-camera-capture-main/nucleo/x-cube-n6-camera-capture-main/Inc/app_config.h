@@ -72,7 +72,7 @@
 /** ANSI backgrounds on human-readable module tags. Set to 0 for plain
     serial logs or tools that expect exact bracket prefixes. CSV stays plain. */
 #ifndef APP_LOG_ANSI_COLORS
-#define APP_LOG_ANSI_COLORS 0
+#define APP_LOG_ANSI_COLORS 1
 #endif
 #if APP_LOG_ANSI_COLORS != 0 && APP_LOG_ANSI_COLORS != 1
 #error "APP_LOG_ANSI_COLORS must be 0 or 1"
